@@ -1,0 +1,245 @@
+<!DOCTYPE html>
+<html>
+  <head>
+    <meta charset="utf-8" />
+    <meta http-equiv="X-UA-Compatible" content="IE=edge" />
+    <meta
+      name="viewport"
+      content="width=device-width, initial-scale=1.0, maximum-scale=1.0, minimum-scale=1.0, viewport-fit=cover"
+    />
+    <title>入职登记</title>
+    <link rel="stylesheet" href="assets/vant4.min.css"/>
+    <link rel="stylesheet" type="text/css" href="assets/index.css">
+    <style></style>
+  </head>
+
+  <body>
+    <div id="app">
+      <div class="container">
+       <div class="logo">
+        <img src="assets/logo.png"> 
+       </div>
+       <div class="title">
+        <!-- <h2>入职登记</h2> -->
+        <span>入职登记</span>
+       </div>
+       <div class="content">
+         <van-form @submit="onSubmit" @failed="onSubmitFailed" v-if="!isSubmitSuccess" label-align="left" label-width="7.8em">
+           <van-cell-group>
+             <van-field v-model="formData.name" name="name" label="姓名" placeholder="姓名" required :rules="[{ required: true, message: '请输入姓名' }]"/>
+           </van-cell-group>
+           <van-cell-group>
+            <van-field name="gender" label="性别" placeholder="性别" required :rules="[{ required: true, message: '请选择性别' }]">
+              <template #input>
+                <van-radio-group v-model="formData.gender" direction="horizontal">
+                  <van-radio name="男">男</van-radio>
+                  <van-radio name="女">女</van-radio>
+                </van-radio-group>
+              </template>
+            </van-field>  
+           </van-cell-group>
+           <van-cell-group>
+             <van-field v-model="formData.myFolk" name="myFolk" label="民族" placeholder="民族，如：苗族" required :rules="[{ required: true, message: '请输入民族' }]"/>
+           </van-cell-group>
+           <!-- <van-cell-group >
+            <van-field name="myFolk" label="民族" placeholder="点击选择民族" required :rules="[{ required: true, message: '请选择民族' }]" @click="handleFolkClick" is-link readonly/>
+           </van-cell-group>  -->
+           <van-cell-group >
+            <van-field v-model="formData.nCell" name="nCell" label="手机号码" placeholder="手机号码" required :rules="[{ required: true, message: '请输入手机号码' }, { validator: validatePhone }]"/>
+           </van-cell-group> 
+           <van-cell-group >
+            <van-field v-model="formData.idCardNo" name="idCardNo" label="身份证号" placeholder="身份证号" required :rules="[{ required: true, message: '请输入身份证号' }, { validator: validateIdCard }]"/>
+           </van-cell-group> 
+           <van-cell-group >
+            <van-field v-model="formData.idCardAddress" name="idCardAddress" label="身份证地址" placeholder="身份证地址，如：XX省XX市XX区XX镇XX村XX号" 
+              required :rules="[{ required: true, message: '请输入身份证地址' }]"/>
+           </van-cell-group>
+           <van-cell-group>
+             <van-field v-model="formData.emergencyContact" name="emergencyContact" label="紧急联系人" placeholder="紧急联系人" required :rules="[{ required: true, message: '请输入紧急联系人' }]"/>
+           </van-cell-group>
+           <van-cell-group>
+             <van-field v-model="formData.emergencyContactPhone" name="emergencyContactPhone" label="紧急联系人电话" placeholder="紧急联系人电话" required :rules="[{ required: true, message: '紧急联系人电话' }, { validator: validatePhone }]"/>
+           </van-cell-group>
+           <van-cell-group v-if="!isRegularEmployee">
+            <van-field v-model="formData.pqgs" name="pqgs" label="劳务派遣公司" placeholder="劳务派遣公司" required :rules="[{ required: true, message: '请输入劳务派遣公司' }]"/>
+           </van-cell-group>
+           <van-cell-group v-if="isRegularEmployee">
+            <van-field v-model="formData.bankCardName" name="bankCardName" label="银行卡名称" placeholder="银行卡名称，如：中国农业银行" required :rules="[{ required: true, message: '请输入银行卡名称' }]"/>
+           </van-cell-group>
+           <van-cell-group v-if="isRegularEmployee">
+            <van-field v-model="formData.bankCardNo" name="bankCardNo" label="银行卡卡号" placeholder="银行卡卡号" required :rules="[{ required: true, message: '请输入银行卡卡号' }, { validator: validateBankCardNo }]"/>
+           </van-cell-group>
+           <van-cell-group >
+            <van-field v-model="formData.email" name="email" label="电子邮件" placeholder="电子邮件"/>
+           </van-cell-group>
+           <div class="error-message">
+             <span v-html="errorMsg"></span>
+           </div>
+           <div style="margin: 0 25px;">
+            <van-button round block type="primary" native-type="submit" class="submit-button" :loading="submitLoading" loading-text="提交中...">
+              提  交
+            </van-button>
+          </div>
+        </van-form>
+        <!-- <van-popup v-model:show="showMyFolkPicker" destroy-on-close position="bottom" :style="{ height: '70%'}"> -->
+          <!-- <van-select
+            v-model="formData.myFolk"
+            title="选择民族"
+            :list="myFolkListData"
+            @confirm="showMyFolkPicker = false"
+            @cancel="showMyFolkPicker = false"
+          /> -->
+          <!-- <van-picker
+            title="选择民族"
+            :columns="myFolkListData"
+            @confirm="onConfirm"
+            @cancel="onCancel"
+            @change="onChange"
+          /> -->
+          <!-- <van-date-time v-model:show="showMyFolkPicker" @confirm="confirm" v-model:current="time" /> -->
+        <!-- </van-popup> -->
+        <div v-if="isSubmitSuccess" class="success-container">
+          <div class="message">
+            <van-icon name="success" class="success-icon" ></van-icon> 
+            <h3>提交成功！</h3>
+            <p>您的信息已成功提交，感谢配合！</p>
+          </div>
+          <div class="details">
+            <p><strong>提&nbsp;&nbsp;交&nbsp;&nbsp;人：</strong><span>{{ formData.name }}</span></p>
+            <p><strong>提交时间：</strong><span>{{ formData.submitTime }}</span></p>
+          </div>
+        </div>
+      </div>
+      </div>    
+    </div>
+
+    <script src="assets/vue3.min.js"></script>
+    <script src="assets/vant4.min.js"></script>
+    <script src="assets/request.js"></script>
+
+    <script>
+      const app = Vue.createApp({
+        data() {
+          return {
+            isSubmitSuccess: false,
+            submitLoading: false,
+            showMyFolkPicker: false,
+            isRegularEmployee: false,
+            errorMsg: '&nbsp;',
+            formData: {
+              name: '',
+              gender: '男',
+              myFolk: '',
+              nCell: '',
+              idCardNo: '',
+              idCardAddress: '',
+              emergencyContact: '',
+              emergencyContactPhone: '',
+              pqgs: '',
+              bankCardName: '',
+              bankCardNo: '',
+              email: '',
+              employeeNature: '',
+              submitTime: ''
+            },
+            myFolkListData: [{label: 'aaa',id: 'aaa',text:'aaa'},{label: 'bbb',id: 'bbb',text:'bbb'}]
+          };
+        },
+        mounted(){
+          const params = this.getUrlParams();
+          this.formData.employeeNature = params.employeeNature || '';
+          this.isRegularEmployee = this.formData.employeeNature == '正式'
+        },
+        methods: {
+          validatePhone(value, rule){
+            const reg = /^1[3-9]\d{9}$/;
+            if (!reg.test(value)) {
+              return '请输入正确的手机号码';
+            }
+            return true;
+          },  
+          validateIdCard(value, rule){
+            const reg = /^[1-9]\d{5}(19|20)\d{2}((0[1-9])|(1[0-2]))(([0-2][1-9])|10|20|30|31)\d{3}[0-9Xx]$/;
+            if (!reg.test(value)) {
+              return '请输入正确的身份证号';
+            }
+            return true;
+          },
+          validateBankCardNo(value, rule){
+            const reg = /\d{13,20}/;
+            if (!reg.test(value)) {
+              return '请输入正确的银行卡卡号';
+            }
+            return true;
+          },
+          onSubmit(){
+            this.submitLoading = true;
+            try{
+              const me = this;
+              // const baseUrl = 'http://localhost:48080';
+              const baseUrl = 'http://499n3q2315.qicp.vip:53412/server-api';
+              const url = `${baseUrl}/admin-api/erp/employee/open/create`;
+              const postData = Object.assign({},this.formData);
+              if(postData.employeeNature == '' || postData.employeeNature == null || postData.employeeNature == undefined){
+                vant.showFailToast('参数错误，请联系管理员！');
+                me.submitLoading = false;
+                return;
+              }
+              HttpRequester.doPost(url,{},postData,{
+                  onSuccess: function(res,xhr){
+                    me.submitLoading = false;
+                    if(res && res.code === 0){
+                      me.formData.submitTime = res.data ? res.data.submitTime || '' : '';
+                      me.setErrorMessage();
+                      me.isSubmitSuccess = true;
+                      return;
+                    }  
+                    console.log(res,xhr);
+                    me.setErrorMessage('提交失败，请稍后重试！');
+                },onError: function(err,xhr){
+                    console.log(err) 
+                    me.submitLoading = false;
+                    me.setErrorMessage('提交失败，请稍后重试！');
+                  }
+              });
+            }catch(err){
+              console.error(err)
+              me.submitLoading = false;
+              me.setErrorMessage('网络异常，请稍后重试！');
+            }
+          },
+          onSubmitFailed(){
+            vant.showFailToast('请填写正确的信息！')
+          },
+          setErrorMessage(msg){
+            this.errorMsg = msg || '&nbsp;';
+          },
+          getUrlParams() {
+            const queryString = window.location.search;
+            if (!queryString) {
+              return {};
+            }
+            const paramsArray = queryString.slice(1).split('&');
+            const params = {};
+            paramsArray.forEach(param => {
+              const [key, ...valueParts] = param.split('=');
+              const value = valueParts.join('=').replace(/\+/g, ' ');
+              params[decodeURIComponent(key)] = decodeURIComponent(value);
+            });
+            return params;
+          },
+          getMyFolkListData(){
+            return [{label: 'aaa',id: 'aaa'},{label: 'bbb',id: 'bbb'}];
+          },
+          handleFolkClick(){
+            console.log('handleFolkClick ....')
+            this.showMyFolkPicker = true;
+          },
+        },
+      });
+
+      app.use(vant);
+      app.mount("#app");
+    </script>
+  </body>
+</html>
